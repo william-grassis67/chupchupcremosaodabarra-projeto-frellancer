@@ -40,7 +40,7 @@ test('sums multiple products with distinct quantities and decimal prices', () =>
 
 test('enforces the minimum and applies configured delivery rates at each boundary', () => {
     const cases = [
-        { subtotal: '23.99', cents: 2399, fee: 0, free: false, belowMinimum: true },
+        { subtotal: '23.99', cents: 2399, fee: 200, free: false, belowMinimum: true },
         { subtotal: '24.00', cents: 2400, fee: 200, free: false, belowMinimum: false },
         { subtotal: '39.99', cents: 3999, fee: 200, free: false, belowMinimum: false },
         { subtotal: '40.00', cents: 4000, fee: 0, free: true, belowMinimum: false },
@@ -63,6 +63,18 @@ test('enforces the minimum and applies configured delivery rates at each boundar
             assert.doesNotThrow(() => assertMinimumOrderValue(pricing.valorProdutosCents));
         }
     }
+});
+
+test('charges the configured delivery fee for quotes below the minimum while rejecting order creation', () => {
+    const pricing = buildOrderPricing(
+        [{ produtoId: 1, quantidade: 1 }],
+        [product(1, 'Produto', '23.99')],
+        'Centro',
+    );
+
+    assert.equal(pricing.taxaEntregaCents, 200);
+    assert.equal(pricing.valorTotalCents, 2599);
+    assert.throws(() => assertMinimumOrderValue(pricing.valorProdutosCents), { statusCode: 422 });
 });
 
 test('uses the configured neighborhood rate at the minimum subtotal', () => {

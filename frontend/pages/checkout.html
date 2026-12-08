@@ -34,7 +34,6 @@
   </header>
 
   <main class="container">
-    <!-- Estado: carrinho vazio -->
     <div class="checkout-empty-notice state-panel" id="checkoutEmptyNotice" hidden>
       <div class="state-icon" aria-hidden="true">🛒</div>
       <h3>Seu carrinho está vazio</h3>
@@ -42,43 +41,90 @@
       <a href="../index.html" class="btn btn-primary mt-6">Ver cardápio</a>
     </div>
 
-    <!-- Conteúdo do checkout -->
-    <div class="checkout-layout" id="checkoutContent">
-      <form id="checkoutForm" novalidate>
-        <fieldset class="form-fieldset">
-          <legend>Dados do cliente</legend>
+    <div id="checkoutContent" hidden>
+      <nav class="checkout-progress" aria-label="Progresso do checkout">
+        <ol class="checkout-progress-list">
+          <li class="is-current" data-step-indicator="1" aria-current="step">
+            <span class="progress-number">1</span><span>Carrinho</span>
+          </li>
+          <li data-step-indicator="2">
+            <span class="progress-number">2</span><span>Seus dados</span>
+          </li>
+          <li data-step-indicator="3">
+            <span class="progress-number">3</span><span>Entrega</span>
+          </li>
+          <li data-step-indicator="4">
+            <span class="progress-number">4</span><span>Revisão</span>
+          </li>
+        </ol>
+      </nav>
 
-          <div class="field" data-field="customerName">
-            <label for="customerName">Nome completo</label>
-            <input type="text" id="customerName" name="customerName" placeholder="Seu nome" required />
-            <span class="error-msg"></span>
+      <form id="checkoutForm" class="checkout-form" novalidate>
+        <div class="submit-error" id="submitError" role="alert"></div>
+
+        <section class="checkout-step" data-step-panel="1" aria-labelledby="cartStepTitle">
+          <p class="step-kicker">Etapa 1 de 4</p>
+          <h2 id="cartStepTitle" tabindex="-1">Confira seu carrinho</h2>
+          <p class="step-description">Ajuste os itens e as quantidades antes de continuar.</p>
+
+          <div class="checkout-cart-items" id="cartStepItems"></div>
+          <div class="checkout-subtotal-row">
+            <span>Subtotal dos produtos</span>
+            <strong id="cartStepSubtotal">R$ 0,00</strong>
           </div>
+          <p class="minimum-order-message" id="minimumOrderMessage" role="alert" hidden></p>
 
-        </fieldset>
-
-        <fieldset class="form-fieldset">
-          <legend>Endereço de entrega</legend>
-
-          <div class="field" data-field="street">
-            <label for="street">Endereço</label>
-            <input type="text" id="street" name="street" placeholder="Rua, avenida..." required />
-            <span class="error-msg"></span>
+          <div class="checkout-step-actions checkout-step-actions-end">
+            <button type="button" class="btn btn-primary" id="continueToCustomer">Continuar</button>
           </div>
+        </section>
 
-          <div class="field-row">
-            <div class="field" data-field="number">
-              <label for="number">Número</label>
-              <input type="text" id="number" name="number" placeholder="Nº" required />
+        <section class="checkout-step" data-step-panel="2" aria-labelledby="customerStepTitle" hidden>
+          <p class="step-kicker">Etapa 2 de 4</p>
+          <h2 id="customerStepTitle" tabindex="-1">Seus dados</h2>
+          <p class="step-description">Como podemos identificar seu pedido?</p>
+
+          <fieldset class="form-fieldset">
+            <legend>Dados do cliente</legend>
+            <div class="field" data-field="customerName">
+              <label for="customerName">Nome completo</label>
+              <input type="text" id="customerName" name="customerName" placeholder="Seu nome" autocomplete="name" required />
               <span class="error-msg"></span>
             </div>
-            <div class="field" data-field="complement">
-              <label for="complement">Complemento</label>
-              <input type="text" id="complement" name="complement" placeholder="Apto, bloco... (opcional)" />
+          </fieldset>
+
+          <div class="checkout-step-actions">
+            <button type="button" class="btn btn-outline" id="backToCart">Voltar</button>
+            <button type="button" class="btn btn-primary" id="continueToAddress">Continuar</button>
+          </div>
+        </section>
+
+        <section class="checkout-step" data-step-panel="3" aria-labelledby="addressStepTitle" hidden>
+          <p class="step-kicker">Etapa 3 de 4</p>
+          <h2 id="addressStepTitle" tabindex="-1">Endereço de entrega</h2>
+          <p class="step-description">Informe onde você quer receber seu pedido.</p>
+
+          <fieldset class="form-fieldset">
+            <legend>Endereço</legend>
+            <div class="field" data-field="street">
+              <label for="street">Endereço</label>
+              <input type="text" id="street" name="street" placeholder="Rua, avenida..." autocomplete="street-address" required />
               <span class="error-msg"></span>
             </div>
-          </div>
 
-          <div class="field-row">
+            <div class="field-row">
+              <div class="field" data-field="number">
+                <label for="number">Número</label>
+                <input type="text" id="number" name="number" placeholder="Nº" required />
+                <span class="error-msg"></span>
+              </div>
+              <div class="field" data-field="complement">
+                <label for="complement">Complemento <span class="optional-label">(opcional)</span></label>
+                <input type="text" id="complement" name="complement" placeholder="Apto, bloco..." />
+                <span class="error-msg"></span>
+              </div>
+            </div>
+
             <div class="field" data-field="neighborhood">
               <label for="neighborhood">Bairro</label>
               <select id="neighborhood" name="neighborhood" required>
@@ -112,48 +158,76 @@
               </select>
               <span class="error-msg"></span>
             </div>
+
+            <div class="field" data-field="reference">
+              <label for="reference">Ponto de referência <span class="optional-label">(opcional)</span></label>
+              <input type="text" id="reference" name="reference" placeholder="Ex.: portão azul, perto da praça" />
+              <span class="error-msg"></span>
+            </div>
+          </fieldset>
+
+          <div class="checkout-step-actions">
+            <button type="button" class="btn btn-outline" id="backToCustomer">Voltar</button>
+            <button type="button" class="btn btn-primary" id="continueToReview">Revisar pedido</button>
           </div>
-        </fieldset>
+        </section>
 
-        <fieldset class="form-fieldset">
-          <legend>Pagamento</legend>
-          <div class="payment-options" id="paymentOptions"></div>
-        </fieldset>
+        <section class="checkout-step" data-step-panel="4" aria-labelledby="reviewStepTitle" hidden>
+          <p class="step-kicker">Etapa 4 de 4</p>
+          <h2 id="reviewStepTitle" tabindex="-1">Revise e finalize</h2>
+          <p class="step-description">Confira os dados e o total antes de enviar seu pedido.</p>
 
-        <fieldset class="form-fieldset">
-          <legend>Observações</legend>
+          <div class="review-details">
+            <div>
+              <span class="review-label">Cliente</span>
+              <strong id="reviewCustomerName"></strong>
+            </div>
+            <div>
+              <span class="review-label">Endereço de entrega</span>
+              <strong id="reviewAddress"></strong>
+              <span id="reviewReference"></span>
+            </div>
+          </div>
+
+          <section class="review-order" aria-labelledby="reviewOrderTitle">
+            <h3 id="reviewOrderTitle">Resumo do pedido</h3>
+            <div id="reviewItems"></div>
+            <div class="cart-summary-row">
+              <span>Subtotal</span>
+              <span id="summarySubtotal">R$ 0,00</span>
+            </div>
+            <div class="cart-summary-row">
+              <span>Taxa de entrega</span>
+              <span id="summaryDelivery">Selecione o bairro</span>
+            </div>
+            <p class="free-delivery-message" id="freeDeliveryMessage" role="status" hidden>
+              Parabéns! Você ganhou entrega grátis.
+            </p>
+            <div class="cart-summary-row is-total">
+              <span>Total</span>
+              <strong id="summaryTotal">Selecione o bairro</strong>
+            </div>
+          </section>
+
+          <fieldset class="form-fieldset" data-field="paymentMethod">
+            <legend>Forma de pagamento</legend>
+            <div class="payment-options" id="paymentOptions"></div>
+            <span class="error-msg"></span>
+          </fieldset>
+
           <div class="field" data-field="notes">
-            <label for="notes">Observação para localização</label>
+            <label for="notes">Observações <span class="optional-label">(opcional)</span></label>
             <textarea id="notes" name="notes" class="textarea-obs"
-              placeholder="Informe um ponto de referência para facilitar a localização da entrega."></textarea>
+              placeholder="Alguma informação adicional para seu pedido?"></textarea>
             <span class="error-msg"></span>
           </div>
-        </fieldset>
 
-        <div class="submit-error" id="submitError" role="alert"></div>
-
-        <button type="submit" class="btn btn-primary btn-block" id="submitOrderBtn">Finalizar pedido pelo
-          WhatsApp</button>
+          <div class="checkout-step-actions">
+            <button type="button" class="btn btn-outline" id="backToAddress">Voltar</button>
+            <button type="submit" class="btn btn-primary" id="submitOrderBtn">Finalizar pedido pelo WhatsApp</button>
+          </div>
+        </section>
       </form>
-
-      <aside class="checkout-summary">
-        <h2>Resumo do pedido</h2>
-        <div id="summaryItems"></div>
-        <div class="cart-summary-row mt-6">
-          <span>Subtotal</span>
-          <span id="summarySubtotal">R$ 0,00</span>
-        </div>
-        <div class="cart-summary-row">
-          <span>Entrega</span>
-          <span id="summaryDelivery">R$ 0,00</span>
-        </div>
-        <p class="free-delivery-message" id="freeDeliveryMessage" role="status" hidden>Parabéns! Você ganhou entrega
-          grátis.</p>
-        <div class="cart-summary-row is-total">
-          <span>Total</span>
-          <span id="summaryTotal">R$ 0,00</span>
-        </div>
-      </aside>
     </div>
   </main>
 

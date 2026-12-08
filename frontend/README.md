@@ -74,7 +74,7 @@ Este é um frontend estático — não precisa de build nem de `npm install`.
 
 > Abrir o `index.html` diretamente com duplo clique (`file://`) também funciona na maioria dos navegadores, mas um servidor estático é recomendado para evitar bloqueios de CORS/módulos.
 
-Hospedagens estáticas que seguem a convenção `404.html` (incluindo o comando `serve` acima) exibem a página personalizada para qualquer rota inexistente. O botão principal retorna ao cardápio e o botão secundário tenta voltar pelo histórico do navegador.
+Hospedagens estáticas que seguem a convenção `404.html` (incluindo o comando `serve` acima) exibem a página personalizada para qualquer rota inexistente. Em Nginx, inclua `nginx-404.conf` dentro do bloco `server` que serve a pasta `frontend/`; preserve as locations existentes de `/api` e configure o `root` para essa pasta. O `try_files` serve arquivos existentes (como `index.html` e `pages/checkout.html`) e retorna 404 para caminhos inexistentes, mantendo o status HTTP 404 com a página personalizada. O botão principal retorna ao início e o link secundário tenta voltar pelo histórico do navegador.
 
 ## ⚙️ Configuração da API
 

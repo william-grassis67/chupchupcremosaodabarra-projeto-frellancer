@@ -54,7 +54,7 @@ function calculateDeliveryFeeCents(valorProdutosCents, bairro) {
         throw new AppError('bairro is not available for delivery', 422);
     }
 
-    if (valorProdutosCents < MIN_ORDER_VALUE_CENTS || valorProdutosCents >= FREE_DELIVERY_THRESHOLD_CENTS) return 0;
+    if (valorProdutosCents >= FREE_DELIVERY_THRESHOLD_CENTS) return 0;
     return DELIVERY_FEES_CENTS[canonicalNeighborhood];
 }
 
@@ -62,7 +62,7 @@ function assertMinimumOrderValue(valorProdutosCents) {
     if (valorProdutosCents < MIN_ORDER_VALUE_CENTS) {
         const missingCents = MIN_ORDER_VALUE_CENTS - valorProdutosCents;
         throw new AppError(
-            `Minimum order value is R$ 24.00. Add R$ ${(missingCents / 100).toFixed(2)} more to continue.`,
+            `O pedido mínimo é de R$ 24,00. Adicione mais R$ ${(missingCents / 100).toFixed(2).replace('.', ',')} para continuar.`,
             422,
         );
     }
